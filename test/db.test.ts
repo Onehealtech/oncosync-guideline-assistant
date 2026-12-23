@@ -11,7 +11,7 @@ import { withTenant, type Databases } from '../src/db.js';
 import { fakePorts, fakeVector } from '../src/providers/fake.js';
 import { sha256 } from '../src/security.js';
 import { buildServer } from '../src/server.js';
-import { openChart, startSession, type SessionRow } from '../src/session.js';
+import { openWorkspace, startSession, type SessionRow } from '../src/session.js';
 import { loadGuideline } from '../scripts/load-guideline.js';
 import { migrate } from '../scripts/migrate.js';
 
@@ -41,7 +41,7 @@ let calls = 0, conv = 0; const seen: string[] = [];
 const ports: Ports = { ...fakePorts, synthesise: async (i, sig) => { calls++; seen.push(JSON.stringify({ facts: i.facts, evidence: i.evidence })); return fakePorts.synthesise(i, sig); } };
 const voice = { mintToken: async () => ({ token: 'tok', conversationId: `conv_${++conv}` }) };
 const who = (tenantId = T1, clinicianId = C1) => ({ tenantId, clinicianId, scopes: ['assistant:use'] });
-const open = async (w = who(), p = P1) => { await openChart(db, w, p, 'trace'); return startSession(db, voice, w, 'voice', 'mdt_review', 'trace'); };
+const open = async (w = who(), p = P1) => { await openWorkspace(db, w, p, 'trace'); return startSession(db, voice, w, 'voice', 'mdt_review', 'trace'); };
 const row = async (id: string, t = T1): Promise<SessionRow & { provider_conversation_id: string }> => (await read(t, 'select id as session_id, * from assistant.session where id=$1', [id]))[0];
 const ask = async (q: string, p = ports, s?: SessionRow, budget?: Parameters<typeof askGuideline>[7]) => {
   const session = s ?? await row((await open()).sessionId);
@@ -99,11 +99,11 @@ test('AI outage and guideline database outage: safe reply, failure recorded', as
   assert.equal((await askGuideline({ patient: api, guideline: dead }, ports, s2, 'Database down?', 'treatment_pathways', 't')).status, 'unavailable'); assert.equal((await answerOf(s2)).status, 'failed'); await dead.end();
 });
 
-test('a clinician cannot open a chart they have no access to, and the denial is audited', async () => {
-  await assert.rejects(openChart(db, who(), P2, 't')); assert.equal((await read(T1, `select 1 from assistant.audit_event where object_id=$1 and outcome='denied'`, [P2])).length, 1);
+test('a clinician cannot open a workspace they have no access to, and the denial is audited', async () => {
+  await assert.rejects(openWorkspace(db, who(), P2, 't')); assert.equal((await read(T1, `select 1 from assistant.audit_event where object_id=$1 and outcome='denied'`, [P2])).length, 1);
 });
-test('opening another chart ends the running session', async () => {
-  await grantAccess(T1, 'patient-next', C1); const s = await open(); await openChart(db, who(), 'patient-next', 't');
+test('opening another workspace ends the running session', async () => {
+  await grantAccess(T1, 'patient-next', C1); const s = await open(); await openWorkspace(db, who(), 'patient-next', 't');
   assert.equal((await read(T1, 'select status from assistant.session where id=$1', [s.sessionId]))[0].status, 'closed');
 });
 test('tenant isolation in the database', async () => {
@@ -118,7 +118,7 @@ test('a session cannot be re-pointed at another patient or revived', async () =>
   await assert.rejects(withTenant(api, T1, tx => tx.query(`update assistant.session set status='active' where id=$1`, [id])), /immutable/);
 });
 test('audit is append-only, even for the owner', async () => { await assert.rejects(withTenant(admin, T1, tx => tx.query('delete from assistant.audit_event')), /append-only/); });
-test('least privilege: the service reads charts but cannot change them, and cannot write guidelines', async () => {
+test('least privilege: the service reads patient records but cannot change them, and cannot write guidelines', async () => {
   await assert.rejects(api.query('update assistant_clinical.fact_record set value=null'), /permission denied/);
   await assert.rejects(reader.query('select * from knowledge.chunk'), /permission denied/);
   await assert.rejects(reader.query(`update knowledge.guideline_version set status='withdrawn'`), /permission denied/);
@@ -143,11 +143,11 @@ test('HTTP, voice: forged tool calls are refused and all four tools work', async
   assert.equal((await call(ok)).statusCode, 403, 'access withdrawn in mid-session');
   await withTenant(admin, T1, tx => tx.query('update assistant_clinical.patient_access set valid_to=null where patient_id=$1', [P1])); await app.close();
 });
-test('HTTP, typed: open chart, ask, read, review, and no one else can see it', async () => {
+test('HTTP, typed: open workspace, ask, read, review, and no one else can see it', async () => {
   const app = server(), other = server(who(T1, 'doctor-three')), j = (method: any, url: string, payload?: object, a = app) => a.inject({ method, url, ...(payload ? { payload } : {}) });
   assert.equal((await j('POST', '/v1/assistant/sessions', {}, other)).json().error, 'open_a_patient_first');
-  assert.equal((await j('PUT', '/v1/assistant/open-chart', { patient_id: P2 })).statusCode, 403);
-  assert.equal((await j('PUT', '/v1/assistant/open-chart', { patient_id: P1 })).statusCode, 204);
+  assert.equal((await j('PUT', '/v1/assistant/open-workspace', { patient_id: P2 })).statusCode, 403);
+  assert.equal((await j('PUT', '/v1/assistant/open-workspace', { patient_id: P1 })).statusCode, 204);
   const s = (await j('POST', '/v1/assistant/sessions', { mode: 'text' })).json(); assert.equal(s.patientId, P1); assert.equal(s.handle, undefined);
   const url = `/v1/assistant/sessions/${s.sessionId}`, q = { question: 'What pathways apply?', focus: 'treatment_pathways' };
   assert.equal((await j('POST', `${url}/questions`, q)).json().status, 'ready'); assert.equal((await j('POST', `${url}/questions`, q, other)).statusCode, 403);

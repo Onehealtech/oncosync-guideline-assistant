@@ -20,40 +20,40 @@ export async function hasPatientAccess(tx: Tx, clinicianId: string, patientId: s
 
 export interface VoiceProvider { mintToken(): Promise<{ token: string; conversationId: string }> }
 
-// #region openchart
+// #region openworkspace
 /**
- * The frontend calls this when a chart is opened. It is the only place a patient id is accepted,
- * and access is checked before it is stored. Opening another chart ends the previous session.
+ * The frontend calls this when a patient workspace is opened. It is the only place a patient id is accepted,
+ * and access is checked before it is stored. Opening another workspace ends the previous session.
  */
-export async function openChart(db: Databases, who: Who, patientId: string, traceId: string): Promise<void> {
+export async function openWorkspace(db: Databases, who: Who, patientId: string, traceId: string): Promise<void> {
   const ok = await withTenant(db.patient, who.tenantId, async tx => {
     const allowed = await hasPatientAccess(tx, who.clinicianId, patientId);
     if (allowed) {
       await tx.query(
-        `insert into assistant.open_chart (tenant_id, clinician_id, patient_id) values ($1,$2,$3)
+        `insert into assistant.open_workspace (tenant_id, clinician_id, patient_id) values ($1,$2,$3)
          on conflict (tenant_id, clinician_id) do update set patient_id = excluded.patient_id, opened_at = now()`,
         [who.tenantId, who.clinicianId, patientId]);
       await tx.query(`update assistant.session set status = 'closed' where clinician_id = $1 and patient_id <> $2 and status = 'active'`,
         [who.clinicianId, patientId]);
     }
     await audit(tx, { traceId, tenantId: who.tenantId, actorId: who.clinicianId, actorType: 'clinician',
-      action: 'chart.open', objectType: 'patient', objectId: patientId, outcome: allowed ? 'allowed' : 'denied' });
+      action: 'workspace.open', objectType: 'patient', objectId: patientId, outcome: allowed ? 'allowed' : 'denied' });
     return allowed;
   });
   if (!ok) throw new Denied('no patient access');
 }
-// #endregion openchart
+// #endregion openworkspace
 
 // #region start
 /**
- * tenantId and clinicianId come from the verified login token. The patient comes from open_chart and
+ * tenantId and clinicianId come from the verified login token. The patient comes from open_workspace and
  * is authorised again here. For voice, ElevenLabs returns the conversation id to this server together
  * with the token, so the link to the patient is stored before the browser holds anything.
  */
 export async function startSession(db: Databases, voice: VoiceProvider | null, who: Who, mode: 'text' | 'voice',
   purpose: SessionRow['purpose_of_use'], traceId: string) {
   const patientId = await withTenant(db.patient, who.tenantId, async tx => {
-    const { rows } = await tx.query<{ patient_id: string }>('select patient_id from assistant.open_chart where clinician_id = $1', [who.clinicianId]);
+    const { rows } = await tx.query<{ patient_id: string }>('select patient_id from assistant.open_workspace where clinician_id = $1', [who.clinicianId]);
     const id = rows[0]?.patient_id;
     if (!id) throw new NotReady('open_a_patient_first');
     return await hasPatientAccess(tx, who.clinicianId, id) ? id : null;
@@ -79,7 +79,7 @@ export async function startSession(db: Databases, voice: VoiceProvider | null, w
       action: 'session.start', objectType: 'session', objectId: rows[0]!.id, outcome: 'allowed', purpose, detail: { mode } });
     return rows[0]!.id;
   });
-  // patientId goes back so the page can check that it shows the same chart before it continues.
+  // patientId goes back so the page can check that it shows the same workspace before it continues.
   return { sessionId, patientId, ...(minted ? { conversationToken: minted.token, handle } : {}) };
 }
 // #endregion start

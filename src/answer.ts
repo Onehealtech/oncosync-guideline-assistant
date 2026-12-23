@@ -57,7 +57,7 @@ async function produce(db: Databases, ports: Ports, s: SessionRow, question: str
   const factHash = sha256(JSON.stringify(ctx.facts));
   const requestKey = sha256([focus, question.toLowerCase().replace(/\s+/g, ' ').trim(), factHash].join('|'));
 
-  // The same question on an unchanged chart returns the stored answer, so tool retries are harmless.
+  // The same question on an unchanged patient record returns the stored answer, so tool retries are harmless.
   const claim = await inTx(async tx => {
     const ins = await tx.query<{ id: string }>(
       `insert into assistant.answer (tenant_id, session_id, snapshot_id, request_key, question, focus, status)

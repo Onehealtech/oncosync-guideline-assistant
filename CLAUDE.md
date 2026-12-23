@@ -1,6 +1,6 @@
 # OneHeal guideline assistant service
 
-Answers a clinician's question about the open patient chart, using a licensed guideline, with sources.
+Answers a clinician's question about the open patient workspace, using a licensed guideline, with sources.
 It only looks things up. It never recommends, prescribes, orders or writes to the patient record.
 
 Build one step at a time from `docs/BUILD_GUIDE.md`. Background and reasons: `docs/ARCHITECTURE.md`.
@@ -12,12 +12,12 @@ Build one step at a time from `docs/BUILD_GUIDE.md`. Background and reasons: `do
 - `npm run dev`, then `npm run demo` in a second terminal
 
 ## Two databases
-- **Patient database** (local PostgreSQL now, AWS RDS later): charts, sessions, answers, audit. SQL in `sql/patient`.
+- **Patient database** (local PostgreSQL now, AWS RDS later): patient records, sessions, answers, audit. SQL in `sql/patient`.
 - **Guideline database** (Supabase): guideline text and vectors only. SQL in `sql/guideline`.
 - Node reads each one separately. Never join them, link them or copy patient data into Supabase.
 
 ## Rules that must not be broken
-1. A patient id is accepted only by `PUT /v1/assistant/open-chart`, which checks access. Never add one to a tool or question.
+1. A patient id is accepted only by `PUT /v1/assistant/open-workspace`, which checks access. Never add one to a tool or question.
 2. Every patient-database query runs inside `withTenant`. Every guideline read runs inside `readGuideline`.
 3. Two results that differ are a conflict. Never "use the latest". Only an explicit amendment replaces a result.
 4. AI output goes through `validateAnswer` before anyone sees it. Never loosen that file to make a test pass.

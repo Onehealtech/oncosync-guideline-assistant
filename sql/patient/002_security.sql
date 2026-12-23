@@ -30,7 +30,7 @@ create or replace function assistant.current_tenant() returns text language sql 
 $$ select nullif(current_setting('app.tenant_id', true), '') $$;
 
 do $$ declare t text; begin
-  foreach t in array array['open_chart','session','context_snapshot','answer','retrieval_audit',
+  foreach t in array array['open_workspace','session','context_snapshot','answer','retrieval_audit',
                            'answer_review','audit_event'] loop
     execute format('alter table assistant.%I enable row level security', t);
     execute format('alter table assistant.%I force row level security', t);
@@ -86,7 +86,7 @@ revoke create on schema assistant from assistant_resolver, assistant_housekeeper
 revoke all on schema assistant from public;
 revoke execute on all functions in schema assistant from public;
 grant usage on schema assistant to app_api;
-grant select, insert, update on assistant.open_chart, assistant.session, assistant.answer to app_api;
+grant select, insert, update on assistant.open_workspace, assistant.session, assistant.answer to app_api;
 grant select, insert on assistant.context_snapshot, assistant.retrieval_audit, assistant.answer_review,
                         assistant.audit_event, assistant.webhook_receipt to app_api;
 grant update (cited, sent_to_model) on assistant.retrieval_audit to app_api;

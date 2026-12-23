@@ -6,7 +6,7 @@ import { AskGuidelineInput, CaseReadinessInput, EmptyInput, ExplainEvidenceInput
 import { withTenant, type Databases } from './db.js';
 import { caseReadiness, explainEvidence, latestAnswer } from './readouts.js';
 import { safeEqual, sha256, verifyWebhook } from './security.js';
-import { Denied, NotReady, openChart, ownSession, resolveToolCaller, startSession, type SessionRow, type VoiceProvider, type Who } from './session.js';
+import { Denied, NotReady, openWorkspace, ownSession, resolveToolCaller, startSession, type SessionRow, type VoiceProvider, type Who } from './session.js';
 
 export interface Deps {
   db: Databases; ports: Ports; voice: VoiceProvider | null;
@@ -41,9 +41,9 @@ export function buildServer(d: Deps) {
   };
   const Id = z.object({ id: z.uuid() });
 
-  app.put('/v1/assistant/open-chart', async (req, reply) => {
+  app.put('/v1/assistant/open-workspace', async (req, reply) => {
     const { patient_id } = z.object({ patient_id: z.string().min(1).max(100) }).strict().parse(req.body);
-    await openChart(d.db, await user(req), patient_id, req.id);
+    await openWorkspace(d.db, await user(req), patient_id, req.id);
     return reply.code(204).send();
   });
   app.post('/v1/assistant/sessions', async (req, reply) => {

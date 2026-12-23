@@ -14,8 +14,8 @@ end $$;
 -- #endregion setup
 
 -- #region assistant
--- Which chart each clinician has open now. The assistant uses this, never an id from a question.
-create table assistant.open_chart (
+-- Which patient workspace each clinician has open now. The assistant uses this, never an id from a question.
+create table assistant.open_workspace (
   tenant_id    text not null,
   clinician_id text not null,
   patient_id   text not null,

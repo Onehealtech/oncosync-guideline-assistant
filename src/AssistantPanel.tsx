@@ -25,12 +25,12 @@ function Panel({ api, patientId, voiceEnabled }: { api: Api; patientId: string; 
 
   const start = async (mode: 'text' | 'voice'): Promise<Started | null> => {
     setError(null);
-    const opened = await api('/v1/assistant/open-chart', { ...json({ patient_id: patientId }), method: 'PUT' });
+    const opened = await api('/v1/assistant/open-workspace', { ...json({ patient_id: patientId }), method: 'PUT' });
     const res = opened.ok ? await api('/v1/assistant/sessions', json({ mode })) : opened;
-    if (!res.ok) { setError('The assistant could not start for this chart.'); return null; }
+    if (!res.ok) { setError('The assistant could not start for this workspace.'); return null; }
     const s = await res.json() as Started;
-    // Another browser tab may have opened a different chart. Never continue with the wrong patient.
-    if (s.patientId !== patientId) { setError('Another chart is open in a different tab. Reload this page.'); return null; }
+    // Another browser tab may have opened a different workspace. Never continue with the wrong patient.
+    if (s.patientId !== patientId) { setError('Another workspace is open in a different tab. Reload this page.'); return null; }
     setSession(s); setAnswers([]);
     return s;
   };
@@ -95,7 +95,7 @@ function AnswerView({ a, api }: { a: Answer; api: Api }) {
   );
 }
 
-// key={patientId} throws the whole panel away when the chart changes, so nothing carries over.
+// key={patientId} throws the whole panel away when the workspace changes, so nothing carries over.
 export const AssistantPanel = ({ serverLocation, ...p }: { api: Api; patientId: string; voiceEnabled: boolean; serverLocation?: ComponentProps<typeof ConversationProvider>['serverLocation'] }) =>
   <ConversationProvider {...(serverLocation ? { serverLocation } : {})}><Panel key={p.patientId} {...p} /></ConversationProvider>;
 // #endregion react

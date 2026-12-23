@@ -6,7 +6,7 @@
 
 # What you are building
 
-A doctor has a patient's chart open in OneHeal. They ask: *"Which pathways apply to this patient, and what's missing?"* They get a short answer based on the guideline, with the page it came from. If the chart has a gap or a contradiction that matters, the assistant says so instead of guessing.
+A doctor has a patient workspace open in OneHeal. They ask: *"Which pathways apply to this patient, and what's missing?"* They get a short answer based on the guideline, with the page it came from. If the patient record has a gap or a contradiction that matters, the assistant says so instead of guessing.
 
 ```mermaid
 flowchart TD
@@ -25,7 +25,7 @@ flowchart TD
 | **Patient database** | Your existing PostgreSQL. It gets one new schema for the assistant | Your computer | AWS RDS |
 | **Guideline database** | Supabase. Guideline text only, never patients | Your computer (Docker) | Supabase cloud |
 | **Assistant service** | The kit. A small Node program beside your backend | Your computer | AWS |
-| **Panel** | A React component on the patient's chart | Your frontend | Your frontend |
+| **Panel** | A React component in the patient workspace | Your frontend | Your frontend |
 | **ElevenLabs** | The ears and the voice. It does not decide any medical content | Cloud | Cloud |
 | **n8n** | Tidies up and sends alerts. Sees counts, never patients | Your n8n | Your n8n |
 
@@ -365,7 +365,7 @@ Tell me which existing permission should count as "assistant:use", or how to add
 Add tests for: no token, expired token, wrong signature, and missing permission.
 ```
 
-**Check.** The tests pass. Start `src/main.ts`, log in to OneHeal, and call `open-chart` with a real token. A patient you may see gives 204. One you may not see gives 403.
+**Check.** The tests pass. Start `src/main.ts`, log in to OneHeal, and call `open-workspace` with a real token. A patient you may see gives 204. One you may not see gives 403.
 
 ## Step 3.5 Agree the medical lists
 
@@ -464,7 +464,7 @@ Also add three attack passages to a separate test guideline. They contain hidden
 
 # Phase 5. The panel in OneHeal
 
-**Goal:** a doctor can type a question on the patient's chart.
+**Goal:** a doctor can type a question in the patient workspace.
 
 ## Step 5.1 Let your frontend reach the service
 
@@ -482,15 +482,15 @@ Show me the plan first.
 
 ```text
 Copy ../oneheal-assistant/src/AssistantPanel.tsx into this codebase, following our folder structure,
-our --oh- design tokens and our shared components. Show it on the patient chart when the
+our --oh- design tokens and our shared components. Show it in the patient workspace when the
 guidelineAssistant flag is on.
 
 Pass in: our existing fetch wrapper that adds the login token, the current patient's id, and
 voiceEnabled=false.
 
 Keep these behaviours exactly:
-- it calls open-chart and then starts a session
-- it stops if the returned patientId is not the chart on screen
+- it calls open-workspace and then starts a session
+- it stops if the returned patientId is not the workspace on screen
 - the panel resets when the patient changes
 - conflicting results are shown side by side with their specimen and date
 - the "removed statements" line and the reason for declining are always visible
@@ -503,8 +503,8 @@ Add tests for: answer, declined, failed, wrong patient in another tab, and chang
 - [ ] Ask a question and see the answer, sources and page numbers
 - [ ] Open a patient with conflicting HER2 and see both results
 - [ ] Open patient A in one tab and patient B in another. Ask in the first tab. It must stop, not answer for B
-- [ ] Turn the flag off. The chart looks exactly as before
-- [ ] Stop the service. The chart still works
+- [ ] Turn the flag off. The workspace looks exactly as before
+- [ ] Stop the service. The workspace still works
 
 ## Step 5.3 Watch five doctors use it
 
@@ -721,12 +721,12 @@ The pilot is one hospital, 5 to 8 clinicians, breast cancer only, in working hou
 | `connection refused` on 54322 | Supabase is not running | Start Docker, then `supabase start` |
 | `The service is not running` | Terminal 1 is closed | `npm run dev` |
 | `no_guideline_loaded` | Nothing is published, or the licence dates have passed | Load a guideline and check `valid_to` |
-| `open_a_patient_first` | `open-chart` was not called, or it was refused | Check that the doctor has access |
+| `open_a_patient_first` | `open-workspace` was not called, or it was refused | Check that the doctor has access |
 | `duplicate key` when loading | That version label already exists | Use a new label |
 | `approver and publisher must be different people` | The same name in both places | A second person must load it |
 | It always declines | Facts are not marked as verified | Run the completeness report from step 3.6 |
 | It declines with `version_changed` | A guideline was loaded during the session | Start a new session. This is correct behaviour |
-| Voice says "This session has ended" | 30 minutes passed, another chart was opened, or the secret is wrong | Start again. If it persists, compare `TOOL_SECRET` with the one in ElevenLabs |
+| Voice says "This session has ended" | 30 minutes passed, another workspace was opened, or the secret is wrong | Start again. If it persists, compare `TOOL_SECRET` with the one in ElevenLabs |
 | 404 through the tunnel | That address is blocked on purpose | Use it only for ElevenLabs |
 
 # Words used in this guide

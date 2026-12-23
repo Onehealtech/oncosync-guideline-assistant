@@ -8,7 +8,7 @@ import { say } from './spoken.js';
 interface Card { item: number; headingPath: string[]; pages: [number, number] }
 const reply = (status: ToolReply['status'], spoken_text: string, on_screen = true): ToolReply => ({ status, spoken_text, on_screen });
 
-/** "What's missing?" Reads the chart only. No guideline search and no AI model. */
+/** "What's missing?" Reads the patient record only. No guideline search and no AI model. */
 export async function caseReadiness(pool: pg.Pool, s: SessionRow, focus: Focus): Promise<ToolReply & { facts: Record<string, Fact> }> {
   const { facts } = await withTenant(pool, s.tenant_id, tx => buildContext(tx, s, focus));
   const parts = (['missing', 'conflicting', 'unverified', 'stale'] as const).flatMap(st => {
