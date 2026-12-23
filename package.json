@@ -16,10 +16,19 @@
     "dev": "tsx watch --env-file=.env src/dev.ts"
   },
   "dependencies": {
-    "@elevenlabs/elevenlabs-js": "2.85.0", "@elevenlabs/react": "1.26.7",
-    "fastify": "5.12.10", "pg": "8.23.1", "react": "19.3.1", "zod": "4.6.7"
+    "@elevenlabs/elevenlabs-js": "2.85.0",
+    "@elevenlabs/react": "1.26.7",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.12", "@types/pg": "8.23.1", "@types/react": "19.3.4", "tsx": "4.23.16", "typescript": "7.1.2"
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "supabase": "3.8.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
   }
 }
