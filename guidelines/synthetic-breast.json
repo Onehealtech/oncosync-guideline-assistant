@@ -1,0 +1,22 @@
+{
+  "document": { "publisher": "Synthetic", "title": "OneHeal practice guideline (made up)", "cancer_type": "breast" },
+  "version": { "label": "0.1", "published_on": "2026-12-01", "page_count": 4, "source_file": "guidelines/synthetic-breast.json" },
+  "licence": { "agreement_ref": "Written by OneHeal for testing", "valid_from": "2026-01-01", "valid_to": "2099-12-31", "max_excerpt_chars": 600,
+    "permits": { "extraction": true, "embedding": true, "llm_processing": true, "commercial_retrieval": true, "derivative_storage": true } },
+  "reviewed_by": "synthetic-reviewer",
+  "sections": [
+    { "key": "her2pos", "heading": "HER2 positive systemic therapy", "page_start": 1, "page_end": 1, "chunks": [
+      { "key": "a", "type": "recommendation", "text": "MADE-UP TEXT: option Alpha is listed for HER2 positive disease, clinical stage II or III. Alpha is listed for 18 weeks.", "tags": { "her2_status": ["positive"], "stage_clinical": ["ii", "iii"] }, "footnotes": ["fa"] } ] },
+    { "key": "her2neg", "heading": "HER2 negative systemic therapy", "page_start": 2, "page_end": 2, "chunks": [
+      { "key": "b", "type": "recommendation", "text": "MADE-UP TEXT: option Beta is listed for HER2 negative, estrogen receptor positive disease.", "tags": { "her2_status": ["negative"], "er_status": ["positive"] } } ] },
+    { "key": "workup", "heading": "Workup and imaging", "page_start": 3, "page_end": 3, "chunks": [
+      { "key": "c", "type": "recommendation", "text": "MADE-UP TEXT: the workup lists breast imaging and genetic counseling." } ] },
+    { "key": "notes", "heading": "Footnotes", "page_start": 4, "page_end": 4, "chunks": [
+      { "key": "fa", "type": "footnote", "text": "MADE-UP TEXT: footnote a says a cardiac assessment is listed before option Alpha." } ] }
+  ],
+  "coverage_rules": [
+    { "focus": "treatment_pathways", "when": { "her2_status": ["positive"] }, "section": "her2pos" },
+    { "focus": "treatment_pathways", "when": { "her2_status": ["negative"] }, "section": "her2neg" },
+    { "focus": "workup", "when": {}, "section": "workup" }
+  ]
+}

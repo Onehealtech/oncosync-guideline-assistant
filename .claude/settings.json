@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./guidelines/licensed/**)"],
+    "allow": ["Bash(npm run check)", "Bash(npm run test:unit)", "Bash(npm test)"]
+  }
+}
